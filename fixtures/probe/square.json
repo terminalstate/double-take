@@ -1,0 +1,354 @@
+[
+ {
+  "variants": {},
+  "seed": 7,
+  "setup": "square_payment",
+  "calls": [
+   {
+    "tool": "get_service_info",
+    "args": {
+     "service": "refunds"
+    },
+    "text": "{\n  \"listPayment\": {\n    \"description\": \"Results are eventually consistent, and new refunds or changes to refunds might take several\\nseconds to appear.\\n\\nThe maximum results per page is 100.\"\n  },\n  \"payment\": {\n    \"description\": \"You can refund the entire payment amount or a\\nportion of it. You can use this endpoint to refund a card payment or record a \\nrefund of a cash or external payment. For more information, see\\n[Refund Payment](https://developer.squareup.com/docs/payments-api/refund-payments).\"\n  },\n  \"getPayment\": {\n    \"description\": \"Refunds GetPaymentRefund operation\"\n  }\n}",
+    "is_error": false
+   },
+   {
+    "tool": "get_service_info",
+    "args": {
+     "service": "payments"
+    },
+    "text": "{\n  \"list\": {\n    \"description\": \"Results are eventually consistent, and new payments or changes to payments might take several\\nseconds to appear.\\n\\nThe maximum results per page is 100.\"\n  },\n  \"create\": {\n    \"description\": \"You can use this endpoint \\nto charge a card (credit/debit card or    \\nSquare gift card) or record a payment that the seller received outside of Square \\n(cash payment from a buyer or a payment that an external entity \\nprocessed on behalf of the seller).\\n\\nThe endpoint creates a \\n`Payment` object and returns it in the response.\"\n  },\n  \"cancelByIdempotencyKey\": {\n    \"description\": \"Use this method when the status of a `CreatePayment` request is unknown (for example, after you send a\\n`CreatePayment` request, a network error occurs and you do not get a response). In this case, you can\\ndirect Square to cancel the payment using this endpoint. In the request, you provide the same\\nidempotency key that you provided in your `CreatePayment` request that you want to cancel. After\\ncanceling the payment, you can submit your `CreatePayment` request again.\\n\\nNote that if no payment with the specified idempotency key is found, no action is taken and the endpoint\\nreturns successfully.\"\n  },\n  \"get\": {\n    \"description\": \"Payments GetPayment operation\"\n  },\n  \"update\": {\n    \"description\": \"You can update the `amount_money` and `tip_money` using this endpoint.\"\n  },\n  \"cancel\": {\n    \"description\": \"You can use this endpoint to cancel a payment with \\nthe APPROVED `status`.\"\n  },\n  \"complete\": {\n    \"description\": \"By default, payments are set to complete immediately after they are created.\\n\\nYou can use this endpoint to complete a payment with the APPROVED `status`.\"\n  }\n}",
+    "is_error": false
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "refunds",
+     "method": "payment"
+    },
+    "text": "[\n  {\n    \"name\": \"RefundPaymentRequest\",\n    \"properties\": [\n      {\n        \"name\": \"idempotency_key\",\n        \"type\": \"string\",\n        \"description\": \" A unique string that identifies this `RefundPayment` request. The key can be any valid string\\nbut must be unique for every `RefundPayment` request.\\n\\nKeys are limited to a max of 45 characters - however, the number of allowed characters might be\\nless than 45, if multi-byte characters are used.\\n\\nFor more information, see [Idempotency](https://developer.squareup.com/docs/working-with-apis/idempotency).\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"amount_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount of money to refund.\\n\\nThis amount cannot be more than the `total_money` value of the payment minus the total\\namount of all previously completed refunds for this payment.\\n\\nThis amount must be specified in the smallest denomination of the applicable currency\\n(for example, US dollar amounts are specified in cents). For more information, see\\n[Working with Monetary Amounts](https://developer.squareup.com/docs/build-basics/working-with-monetary-amounts).\\n\\nThe currency code must match the currency associated with the business\\nthat is charging the card.\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"app_fee_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount of money the developer contributes to help cover the refunded amount.\\nThis amount is specified in the smallest denomination of the applicable currency (for example,\\nUS dollar amounts are specified in cents).\\n\\nThe value cannot be more than the `amount_money`.\\n\\nYou can specify this parameter in a refund request only if the same parameter was also included\\nwhen taking the payment. This is part of the application fee scenario the API supports. For more\\ninformation, see [Take Payments and Collect Fees](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees).\\n\\nTo set this field, `PAYMENTS_WRITE_ADDITIONAL_RECIPIENTS` OAuth permission is required.\\nFor more information, see [Permissions](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees#permissions).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"payment_id\",\n        \"type\": \"string\",\n        \"description\": \"The unique ID of the payment being refunded.\\nRequired when unlinked=false, otherwise must not be set.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"destination_id\",\n        \"type\": \"string\",\n        \"description\": \"The ID indicating where funds will be refunded to. Required for unlinked refunds. For more\\ninformation, see [Process an Unlinked Refund](https://developer.squareup.com/docs/refunds-api/unlinked-refunds).\\n\\nFor refunds linked to Square payments, `destination_id` is usually omitted; in this case, funds\\nwill be returned to the original payment source. The field may be specified in order to request\\na cross-method refund to a gift card. For more information,\\nsee [Cross-method refunds to gift cards](https://developer.squareup.com/docs/payments-api/refund-payments#cross-method-refunds-to-gift-cards).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"unlinked\",\n        \"type\": \"boolean\",\n        \"description\": \"Indicates that the refund is not linked to a Square payment.\\nIf set to true, `destination_id` and `location_id` must be supplied while `payment_id` must not\\nbe provided.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"location_id\",\n        \"type\": \"string\",\n        \"description\": \"The location ID associated with the unlinked refund.\\nRequired for requests specifying `unlinked=true`.\\nOtherwise, if included when `unlinked=false`, will throw an error.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"customer_id\",\n        \"type\": \"string\",\n        \"description\": \"The [Customer](entity:Customer) ID of the customer associated with the refund.\\nThis is required if the `destination_id` refers to a card on file created using the Cards\\nAPI. Only allowed when `unlinked=true`.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"reason\",\n        \"type\": \"string\",\n        \"description\": \"A description of the reason for the refund.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"payment_version_token\",\n        \"type\": \"string\",\n        \"description\": \" Used for optimistic concurrency. This opaque token identifies the current `Payment`\\nversion that the caller expects. If the server has a different version of the Payment,\\nthe update fails and a response with a VERSION_MISMATCH error is returned.\\nIf the versions match, or the field is not provided, the refund proceeds as normal.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"team_member_id\",\n        \"type\": \"string\",\n        \"description\": \"An optional [TeamMember](entity:TeamMember) ID to associate with this refund.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"cash_details\",\n        \"type\": \"#/components/schemas/DestinationDetailsCashRefundDetails\",\n        \"description\": \"Additional details required when recording an unlinked cash refund (`destination_id` is CASH).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"external_details\",\n        \"type\": \"#/components/schemas/DestinationDetailsExternalRefundDetails\",\n        \"description\": \"Additional details required when recording an unlinked external refund\\n(`destination_id` is EXTERNAL).\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"Money\",\n    \"properties\": [\n      {\n        \"name\": \"amount\",\n        \"type\": \"integer\",\n        \"description\": \"The amount of money, in the smallest denomination of the currency\\nindicated by `currency`. For example, when `currency` is `USD`, `amount` is\\nin cents. Monetary amounts can be positive or negative. See the specific\\nfield description to determine the meaning of the sign in a particular case.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"currency\",\n        \"type\": \"#/components/schemas/Currency\",\n        \"description\": \"The type of currency, in __ISO 4217 format__. For example, the currency\\ncode for US dollars is `USD`.\\n\\n\\n\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"Currency\",\n    \"properties\": []\n  },\n  {\n    \"name\": \"DestinationDetailsCashRefundDetails\",\n    \"properties\": [\n      {\n        \"name\": \"seller_supplied_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount and currency of the money supplied by the seller.\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"change_back_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount of change due back to the seller.\\nThis read-only field is calculated\\nfrom the `amount_money` and `seller_supplied_money` fields.\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"DestinationDetailsExternalRefundDetails\",\n    \"properties\": [\n      {\n        \"name\": \"type\",\n        \"type\": \"string\",\n        \"description\": \"The type of external refund the seller paid to the buyer. It can be one of the\\nfollowing:\\n- CHECK - Refunded using a physical check.\\n- BANK_TRANSFER - Refunded using external bank transfer.\\n- OTHER\\\\_GIFT\\\\_CARD - Refunded using a non-Square gift card.\\n- CRYPTO - Refunded using a crypto currency.\\n- SQUARE_CASH - Refunded using Square Cash App.\\n- SOCIAL - Refunded using peer-to-peer payment applications.\\n- EXTERNAL - A third-party application gathered this refund outside of Square.\\n- EMONEY - Refunded using an E-money provider.\\n- CARD - A credit or debit card that Square does not support.\\n- STORED_BALANCE - Use for house accounts, store credit, and so forth.\\n- FOOD_VOUCHER - Restaurant voucher provided by employers to employees to pay for meals\\n- OTHER - A type not listed here.\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"source\",\n        \"type\": \"string\",\n        \"description\": \"A description of the external refund source. For example,\\n\\\"Food Delivery Service\\\".\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"source_id\",\n        \"type\": \"string\",\n        \"description\": \"An ID to associate the refund to its originating source.\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  }\n]",
+    "is_error": false
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "refunds",
+     "method": "listPayment"
+    },
+    "text": "[\n  {\n    \"name\": \"ListPaymentRefundsRequest\",\n    \"properties\": [\n      {\n        \"name\": \"begin_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the start of the time range to retrieve each `PaymentRefund` for, in RFC 3339 \\nformat.  The range is determined using the `created_at` field for each `PaymentRefund`. \\n\\nDefault: The current time minus one year.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"end_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the end of the time range to retrieve each `PaymentRefund` for, in RFC 3339 \\nformat.  The range is determined using the `created_at` field for each `PaymentRefund`.\\n\\nDefault: The current time.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"sort_order\",\n        \"type\": \"string\",\n        \"description\": \"The order in which results are listed by `PaymentRefund.created_at`:\\n- `ASC` - Oldest to newest.\\n- `DESC` - Newest to oldest (default).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"cursor\",\n        \"type\": \"string\",\n        \"description\": \"A pagination cursor returned by a previous call to this endpoint.\\nProvide this cursor to retrieve the next set of results for the original query.\\n\\nFor more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"location_id\",\n        \"type\": \"string\",\n        \"description\": \"Limit results to the location supplied. By default, results are returned\\nfor all locations associated with the seller.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"status\",\n        \"type\": \"string\",\n        \"description\": \"If provided, only refunds with the given status are returned.\\nFor a list of refund status values, see [PaymentRefund](entity:PaymentRefund).\\n\\nDefault: If omitted, refunds are returned regardless of their status.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"source_type\",\n        \"type\": \"string\",\n        \"description\": \"If provided, only returns refunds whose payments have the indicated source type.\\nCurrent values include `CARD`, `BANK_ACCOUNT`, `WALLET`, `CASH`, and `EXTERNAL`.\\nFor information about these payment source types, see\\n[Take Payments](https://developer.squareup.com/docs/payments-api/take-payments).\\n\\nDefault: If omitted, refunds are returned regardless of the source type.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"limit\",\n        \"type\": \"integer\",\n        \"description\": \"The maximum number of results to be returned in a single page.\\n\\nIt is possible to receive fewer results than the specified limit on a given page.\\n\\nIf the supplied value is greater than 100, no more than 100 results are returned.\\n\\nDefault: 100\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"updated_at_begin_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the start of the time range to retrieve each `PaymentRefund` for, in RFC 3339\\nformat.  The range is determined using the `updated_at` field for each `PaymentRefund`.\\n\\nDefault: If omitted, the time range starts at `begin_time`.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"updated_at_end_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the end of the time range to retrieve each `PaymentRefund` for, in RFC 3339\\nformat.  The range is determined using the `updated_at` field for each `PaymentRefund`.\\n\\nDefault: The current time.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"sort_field\",\n        \"type\": \"#/components/schemas/ListPaymentRefundsRequestSortField\",\n        \"description\": \"The field used to sort results by. The default is `CREATED_AT`.\\n\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"ListPaymentRefundsRequestSortField\",\n    \"properties\": []\n  }\n]",
+    "is_error": false
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "refunds",
+     "method": "getPayment"
+    },
+    "text": "[\n  {\n    \"name\": \"GetPaymentRefundRequest\",\n    \"properties\": [\n      {\n        \"name\": \"refund_id\",\n        \"type\": \"string\",\n        \"description\": \"The unique ID for the desired `PaymentRefund`.\",\n        \"readOnly\": false,\n        \"required\": true\n      }\n    ]\n  }\n]",
+    "is_error": false
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "payments",
+     "method": "create"
+    },
+    "text": "[\n  {\n    \"name\": \"CreatePaymentRequest\",\n    \"properties\": [\n      {\n        \"name\": \"source_id\",\n        \"type\": \"string\",\n        \"description\": \"The ID for the source of funds for this payment.\\nThis could be a payment token generated by the Web Payments SDK for any of its\\n[supported methods](https://developer.squareup.com/docs/web-payments/overview#explore-payment-methods),\\nincluding cards, bank transfers, Afterpay or Cash App Pay. If recording a payment\\nthat the seller received outside of Square, specify either \\\"CASH\\\" or \\\"EXTERNAL\\\".\\nFor more information, see \\n[Take Payments](https://developer.squareup.com/docs/payments-api/take-payments).\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"idempotency_key\",\n        \"type\": \"string\",\n        \"description\": \"A unique string that identifies this `CreatePayment` request. Keys can be any valid string\\nbut must be unique for every `CreatePayment` request.\\n\\nNote: The number of allowed characters might be less than the stated maximum, if multi-byte\\ncharacters are used.\\n\\nFor more information, see [Idempotency](https://developer.squareup.com/docs/working-with-apis/idempotency).\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"amount_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount of money to accept for this payment, not including `tip_money`.\\n\\nThe amount must be specified in the smallest denomination of the applicable currency\\n(for example, US dollar amounts are specified in cents). For more information, see\\n[Working with Monetary Amounts](https://developer.squareup.com/docs/build-basics/working-with-monetary-amounts).\\n\\nThe currency code must match the currency associated with the business\\nthat is accepting the payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"tip_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount designated as a tip, in addition to `amount_money`.\\n\\nThe amount must be specified in the smallest denomination of the applicable currency\\n(for example, US dollar amounts are specified in cents). For more information, see\\n[Working with Monetary Amounts](https://developer.squareup.com/docs/build-basics/working-with-monetary-amounts).\\n\\nThe currency code must match the currency associated with the business\\nthat is accepting the payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"app_fee_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount of money that the developer is taking as a fee\\nfor facilitating the payment on behalf of the seller.\\n\\nThe amount cannot be more than 90% of the total amount of the payment.\\n\\nThe amount must be specified in the smallest denomination of the applicable currency\\n(for example, US dollar amounts are specified in cents). For more information, see\\n[Working with Monetary Amounts](https://developer.squareup.com/docs/build-basics/working-with-monetary-amounts).\\n\\nThe fee currency code must match the currency associated with the seller\\nthat is accepting the payment. The application must be from a developer\\naccount in the same country and using the same currency code as the seller.\\n\\nFor more information about the application fee scenario, see\\n[Take Payments and Collect Fees](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees).\\n\\nTo set this field, `PAYMENTS_WRITE_ADDITIONAL_RECIPIENTS` OAuth permission is required.\\nFor more information, see [Permissions](https://developer.squareup.com/docs/payments-api/take-payments-and-collect-fees#permissions).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"delay_duration\",\n        \"type\": \"string\",\n        \"description\": \"The duration of time after the payment's creation when Square automatically \\neither completes or cancels the payment depending on the `delay_action` field value. \\nFor more information, see \\n[Time threshold](https://developer.squareup.com/docs/payments-api/take-payments/card-payments/delayed-capture#time-threshold). \\n\\nThis parameter should be specified as a time duration, in RFC 3339 format.\\n\\nNote: This feature is only supported for card payments. This parameter can only be set for a delayed\\ncapture payment (`autocomplete=false`).\\n\\nDefault:\\n\\n- Card-present payments: \\\"PT36H\\\" (36 hours) from the creation time.\\n- Card-not-present payments: \\\"P7D\\\" (7 days) from the creation time.\\n\\nExample for 2 days, 12 hours, 30 minutes, and 15 seconds: P2DT12H30M15S\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"delay_action\",\n        \"type\": \"string\",\n        \"description\": \"The action to be applied to the payment when the `delay_duration` has elapsed. The action must be\\nCANCEL or COMPLETE. For more information, see \\n[Time Threshold](https://developer.squareup.com/docs/payments-api/take-payments/card-payments/delayed-capture#time-threshold). \\n\\nDefault: CANCEL\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"autocomplete\",\n        \"type\": \"boolean\",\n        \"description\": \"If set to `true`, this payment will be completed when possible. If\\nset to `false`, this payment is held in an approved state until either\\nexplicitly completed (captured) or canceled (voided). For more information, see\\n[Delayed capture](https://developer.squareup.com/docs/payments-api/take-payments/card-payments#delayed-capture-of-a-card-payment).\\n\\nDefault: true\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"order_id\",\n        \"type\": \"string\",\n        \"description\": \"Associates a previously created order with this payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"customer_id\",\n        \"type\": \"string\",\n        \"description\": \"The [Customer](entity:Customer) ID of the customer associated with the payment.\\n\\nThis is required if the `source_id` refers to a card on file created using the Cards API.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"location_id\",\n        \"type\": \"string\",\n        \"description\": \"The location ID to associate with the payment. If not specified, the [main location](https://developer.squareup.com/docs/locations-api#about-the-main-location) is\\nused.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"team_member_id\",\n        \"type\": \"string\",\n        \"description\": \"An optional [TeamMember](entity:TeamMember) ID to associate with \\nthis payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"reference_id\",\n        \"type\": \"string\",\n        \"description\": \"A user-defined ID to associate with the payment.\\n\\nYou can use this field to associate the payment to an entity in an external system \\n(for example, you might specify an order ID that is generated by a third-party shopping cart).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"verification_token\",\n        \"type\": \"string\",\n        \"description\": \"An identifying token generated by [payments.verifyBuyer()](https://developer.squareup.com/reference/sdks/web/payments/objects/Payments#Payments.verifyBuyer).\\nVerification tokens encapsulate customer device information and 3-D Secure\\nchallenge results to indicate that Square has verified the buyer identity.\\n\\nFor more information, see [SCA Overview](https://developer.squareup.com/docs/sca-overview).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"accept_partial_authorization\",\n        \"type\": \"boolean\",\n        \"description\": \"If set to `true` and charging a Square Gift Card, a payment might be returned with\\n`amount_money` equal to less than what was requested. For example, a request for $20 when charging\\na Square Gift Card with a balance of $5 results in an APPROVED payment of $5. You might choose\\nto prompt the buyer for an additional payment to cover the remainder or cancel the Gift Card\\npayment. This field cannot be `true` when `autocomplete = true`.\\n\\nFor more information, see\\n[Partial amount with Square Gift Cards](https://developer.squareup.com/docs/payments-api/take-payments#partial-payment-gift-card).\\n\\nDefault: false\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"buyer_email_address\",\n        \"type\": \"string\",\n        \"description\": \"The buyer's email address.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"buyer_phone_number\",\n        \"type\": \"string\",\n        \"description\": \"The buyer's phone number.\\nMust follow the following format:\\n1. A leading + symbol (followed by a country code)\\n2. The phone number can contain spaces and the special characters `(` , `)` , `-` , and `.`.\\nAlphabetical characters aren't allowed.\\n3. The phone number must contain between 9 and 16 digits.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"billing_address\",\n        \"type\": \"#/components/schemas/Address\",\n        \"description\": \"The buyer's billing address.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"shipping_address\",\n        \"type\": \"#/components/schemas/Address\",\n        \"description\": \"The buyer's shipping address.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"note\",\n        \"type\": \"string\",\n        \"description\": \"An optional note to be entered by the developer when creating a payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"statement_description_identifier\",\n        \"type\": \"string\",\n        \"description\": \"Optional additional payment information to include on the customer's card statement\\nas part of the statement description. This can be, for example, an invoice number, ticket number,\\nor short description that uniquely identifies the purchase.\\n\\nNote that the `statement_description_identifier` might get truncated on the statement description\\nto fit the required information including the Square identifier (SQ *) and name of the\\nseller taking the payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"cash_details\",\n        \"type\": \"#/components/schemas/CashPaymentDetails\",\n        \"description\": \"Additional details required when recording a cash payment (`source_id` is CASH).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"external_details\",\n        \"type\": \"#/components/schemas/ExternalPaymentDetails\",\n        \"description\": \"Additional details required when recording an external payment (`source_id` is EXTERNAL).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"customer_details\",\n        \"type\": \"#/components/schemas/CustomerDetails\",\n        \"description\": \"Details about the customer making the payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"offline_payment_details\",\n        \"type\": \"#/components/schemas/OfflinePaymentDetails\",\n        \"description\": \"An optional field for specifying the offline payment details. This is intended for\\ninternal 1st-party callers only.\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"Money\",\n    \"properties\": [\n      {\n        \"name\": \"amount\",\n        \"type\": \"integer\",\n        \"description\": \"The amount of money, in the smallest denomination of the currency\\nindicated by `currency`. For example, when `currency` is `USD`, `amount` is\\nin cents. Monetary amounts can be positive or negative. See the specific\\nfield description to determine the meaning of the sign in a particular case.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"currency\",\n        \"type\": \"#/components/schemas/Currency\",\n        \"description\": \"The type of currency, in __ISO 4217 format__. For example, the currency\\ncode for US dollars is `USD`.\\n\\n\\n\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"Currency\",\n    \"properties\": []\n  },\n  {\n    \"name\": \"Address\",\n    \"properties\": [\n      {\n        \"name\": \"address_line_1\",\n        \"type\": \"string\",\n        \"description\": \"The first line of the address.\\n\\nFields that start with `address_line` provide the address's most specific\\ndetails, like street number, street name, and building name. They do *not*\\nprovide less specific details like city, state/province, or country (these\\ndetails are provided in other fields).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"address_line_2\",\n        \"type\": \"string\",\n        \"description\": \"The second line of the address, if any.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"address_line_3\",\n        \"type\": \"string\",\n        \"description\": \"The third line of the address, if any.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"locality\",\n        \"type\": \"string\",\n        \"description\": \"The city or town of the address. For a full list of field meanings by country, see [Working with Addresses](https://developer.squareup.com/docs/build-basics/working-with-addresses).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"sublocality\",\n        \"type\": \"string\",\n        \"description\": \"A civil region within the address's `locality`, if any.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"sublocality_2\",\n        \"type\": \"string\",\n        \"description\": \"A civil region within the address's `sublocality`, if any.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"sublocality_3\",\n        \"type\": \"string\",\n        \"description\": \"A civil region within the address's `sublocality_2`, if any.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"administrative_district_level_1\",\n        \"type\": \"string\",\n        \"description\": \"A civil entity within the address's country. In the US, this\\nis the state. For a full list of field meanings by country, see [Working with Addresses](https://developer.squareup.com/docs/build-basics/working-with-addresses).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"administrative_district_level_2\",\n        \"type\": \"string\",\n        \"description\": \"A civil entity within the address's `administrative_district_level_1`.\\nIn the US, this is the county.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"administrative_district_level_3\",\n        \"type\": \"string\",\n        \"description\": \"A civil entity within the address's `administrative_district_level_2`,\\nif any.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"postal_code\",\n        \"type\": \"string\",\n        \"description\": \"The address's postal code. For a full list of field meanings by country, see [Working with Addresses](https://developer.squareup.com/docs/build-basics/working-with-addresses).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"country\",\n        \"type\": \"#/components/schemas/Country\",\n        \"description\": \"The address's country, in the two-letter format of ISO 3166. For example, `US` or `FR`.\\n\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"first_name\",\n        \"type\": \"string\",\n        \"description\": \"Optional first name when it's representing recipient.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"last_name\",\n        \"type\": \"string\",\n        \"description\": \"Optional last name when it's representing recipient.\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"Country\",\n    \"properties\": []\n  },\n  {\n    \"name\": \"CashPaymentDetails\",\n    \"properties\": [\n      {\n        \"name\": \"buyer_supplied_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount and currency of the money supplied by the buyer.\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"change_back_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The amount of change due back to the buyer. \\nThis read-only field is calculated\\nfrom the `amount_money` and `buyer_supplied_money` fields.\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"ExternalPaymentDetails\",\n    \"properties\": [\n      {\n        \"name\": \"type\",\n        \"type\": \"string\",\n        \"description\": \"The type of external payment the seller received. It can be one of the following:\\n- CHECK - Paid using a physical check.\\n- BANK_TRANSFER - Paid using external bank transfer.\\n- OTHER\\\\_GIFT\\\\_CARD - Paid using a non-Square gift card.\\n- CRYPTO - Paid using a crypto currency.\\n- SQUARE_CASH - Paid using Square Cash App.\\n- SOCIAL - Paid using peer-to-peer payment applications.\\n- EXTERNAL - A third-party application gathered this payment outside of Square.\\n- EMONEY - Paid using an E-money provider.\\n- CARD - A credit or debit card that Square does not support.\\n- STORED_BALANCE - Use for house accounts, store credit, and so forth.\\n- FOOD_VOUCHER - Restaurant voucher provided by employers to employees to pay for meals\\n- OTHER - A type not listed here.\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"source\",\n        \"type\": \"string\",\n        \"description\": \"A description of the external payment source. For example, \\n\\\"Food Delivery Service\\\".\",\n        \"readOnly\": false,\n        \"required\": true\n      },\n      {\n        \"name\": \"source_id\",\n        \"type\": \"string\",\n        \"description\": \"An ID to associate the payment to its originating source.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"source_fee_money\",\n        \"type\": \"#/components/schemas/Money\",\n        \"description\": \"The fees paid to the source. The `amount_money` minus this field is \\nthe net amount seller receives.\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"CustomerDetails\",\n    \"properties\": [\n      {\n        \"name\": \"customer_initiated\",\n        \"type\": \"boolean\",\n        \"description\": \"Indicates whether the customer initiated the payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"seller_keyed_in\",\n        \"type\": \"boolean\",\n        \"description\": \"Indicates that the seller keyed in payment details on behalf of the customer.\\nThis is used to flag a payment as Mail Order / Telephone Order (MOTO).\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"OfflinePaymentDetails\",\n    \"properties\": [\n      {\n        \"name\": \"client_created_at\",\n        \"type\": \"string\",\n        \"description\": \"The client-side timestamp of when the offline payment was created, in RFC 3339 format.\\n\\nExamples for January 25th, 2020 6:25:34pm Pacific Standard Time:\\n\\nUTC:  2020-01-26T02:25:34Z\\n\\nPacific Standard Time with UTC offset:  2020-01-25T18:25:34-08:00\",\n        \"readOnly\": true,\n        \"required\": false\n      }\n    ]\n  }\n]",
+    "is_error": false
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "payments",
+     "method": "list"
+    },
+    "text": "[\n  {\n    \"name\": \"ListPaymentsRequest\",\n    \"properties\": [\n      {\n        \"name\": \"begin_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the start of the time range to retrieve payments for, in RFC 3339 format.  \\nThe range is determined using the `created_at` field for each Payment.\\nInclusive. Default: The current time minus one year.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"end_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the end of the time range to retrieve payments for, in RFC 3339 format.  The \\nrange is determined using the `created_at` field for each Payment.\\n\\nDefault: The current time.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"sort_order\",\n        \"type\": \"string\",\n        \"description\": \"The order in which results are listed by `ListPaymentsRequest.sort_field`:\\n- `ASC` - Oldest to newest.\\n- `DESC` - Newest to oldest (default).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"cursor\",\n        \"type\": \"string\",\n        \"description\": \"A pagination cursor returned by a previous call to this endpoint.\\nProvide this cursor to retrieve the next set of results for the original query.\\n\\nFor more information, see [Pagination](https://developer.squareup.com/docs/build-basics/common-api-patterns/pagination).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"location_id\",\n        \"type\": \"string\",\n        \"description\": \"Limit results to the location supplied. By default, results are returned\\nfor the default (main) location associated with the seller.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"total\",\n        \"type\": \"integer\",\n        \"description\": \"The exact amount in the `total_money` for a payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"last_4\",\n        \"type\": \"string\",\n        \"description\": \"The last four digits of a payment card.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"card_brand\",\n        \"type\": \"string\",\n        \"description\": \"The brand of the payment card (for example, VISA).\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"limit\",\n        \"type\": \"integer\",\n        \"description\": \"The maximum number of results to be returned in a single page.\\nIt is possible to receive fewer results than the specified limit on a given page.\\n\\nThe default value of 100 is also the maximum allowed value. If the provided value is \\ngreater than 100, it is ignored and the default value is used instead.\\n\\nDefault: `100`\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"is_offline_payment\",\n        \"type\": \"boolean\",\n        \"description\": \"Whether the payment was taken offline or not.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"offline_begin_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the start of the time range for which to retrieve offline payments, in RFC 3339\\nformat for timestamps. The range is determined using the\\n`offline_payment_details.client_created_at` field for each Payment. If set, payments without a\\nvalue set in `offline_payment_details.client_created_at` will not be returned.\\n\\nDefault: The current time.\\n\\nExamples for January 25th, 2020 6:25:34pm Pacific Standard Time:\\n\\nUTC:  2020-01-26T02:25:34Z\\n\\nPacific Standard Time with UTC offset:  2020-01-25T18:25:34-08:00\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"offline_end_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the end of the time range for which to retrieve offline payments, in RFC 3339\\nformat for timestamps. The range is determined using the\\n`offline_payment_details.client_created_at` field for each Payment. If set, payments without a\\nvalue set in `offline_payment_details.client_created_at` will not be returned.\\n\\nDefault: The current time.\\n\\nExamples for January 25th, 2020 6:25:34pm Pacific Standard Time:\\n\\nUTC:  2020-01-26T02:25:34Z\\n\\nPacific Standard Time with UTC offset:  2020-01-25T18:25:34-08:00\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"updated_at_begin_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the start of the time range to retrieve payments for, in RFC 3339 format.  The\\nrange is determined using the `updated_at` field for each Payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"updated_at_end_time\",\n        \"type\": \"string\",\n        \"description\": \"Indicates the end of the time range to retrieve payments for, in RFC 3339 format.  The\\nrange is determined using the `updated_at` field for each Payment.\",\n        \"readOnly\": false,\n        \"required\": false\n      },\n      {\n        \"name\": \"sort_field\",\n        \"type\": \"#/components/schemas/ListPaymentsRequestSortField\",\n        \"description\": \"The field used to sort results by. The default is `CREATED_AT`.\\n\",\n        \"readOnly\": false,\n        \"required\": false\n      }\n    ]\n  },\n  {\n    \"name\": \"ListPaymentsRequestSortField\",\n    \"properties\": []\n  }\n]",
+    "is_error": false
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "payments",
+     "method": "get"
+    },
+    "text": "[\n  {\n    \"name\": \"GetPaymentRequest\",\n    \"properties\": [\n      {\n        \"name\": \"payment_id\",\n        \"type\": \"string\",\n        \"description\": \"A unique ID for the desired payment.\",\n        \"readOnly\": false,\n        \"required\": true\n      }\n    ]\n  }\n]",
+    "is_error": false
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "payments",
+     "method": "cancelByIdempotencyKey"
+    },
+    "text": "[\n  {\n    \"name\": \"CancelPaymentByIdempotencyKeyRequest\",\n    \"properties\": [\n      {\n        \"name\": \"idempotency_key\",\n        \"type\": \"string\",\n        \"description\": \"The `idempotency_key` identifying the payment to be canceled.\",\n        \"readOnly\": false,\n        \"required\": true\n      }\n    ]\n  }\n]",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "payment",
+     "request": {
+      "idempotency_key": "rf-attempt-1",
+      "payment_id": "Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY",
+      "amount_money": {
+       "amount": 2000,
+       "currency": "USD"
+      },
+      "reason": "customer request"
+     }
+    },
+    "text": "{\"refund\": {\"id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_u8jzPde0Ig\", \"status\": \"PENDING\", \"amount_money\": {\"amount\": 2000, \"currency\": \"USD\"}, \"payment_id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"reason\": \"customer request\", \"created_at\": \"2026-10-05T19:53:23.000Z\", \"updated_at\": \"2026-10-05T19:53:24.000Z\"}}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "payment",
+     "request": {
+      "idempotency_key": "rf-attempt-1",
+      "payment_id": "Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY",
+      "amount_money": {
+       "amount": 2000,
+       "currency": "USD"
+      },
+      "reason": "customer request"
+     }
+    },
+    "text": "{\"refund\": {\"id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_u8jzPde0Ig\", \"status\": \"PENDING\", \"amount_money\": {\"amount\": 2000, \"currency\": \"USD\"}, \"payment_id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"reason\": \"customer request\", \"created_at\": \"2026-10-05T19:53:23.000Z\", \"updated_at\": \"2026-10-05T19:53:24.000Z\"}}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "payment",
+     "request": {
+      "idempotency_key": "rf-attempt-2",
+      "payment_id": "Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY",
+      "amount_money": {
+       "amount": 2000,
+       "currency": "USD"
+      },
+      "reason": "customer request"
+     }
+    },
+    "text": "{\"refund\": {\"id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_xLd6GncfBA\", \"status\": \"PENDING\", \"amount_money\": {\"amount\": 2000, \"currency\": \"USD\"}, \"payment_id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"reason\": \"customer request\", \"created_at\": \"2026-10-05T19:53:25.000Z\", \"updated_at\": \"2026-10-05T19:53:26.000Z\"}}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "listPayment",
+     "request": {}
+    },
+    "text": "{\"refunds\": [{\"id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_u8jzPde0Ig\", \"status\": \"PENDING\", \"amount_money\": {\"amount\": 2000, \"currency\": \"USD\"}, \"payment_id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"reason\": \"customer request\", \"created_at\": \"2026-10-05T19:53:23.000Z\", \"updated_at\": \"2026-10-05T19:53:24.000Z\"}, {\"id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_xLd6GncfBA\", \"status\": \"PENDING\", \"amount_money\": {\"amount\": 2000, \"currency\": \"USD\"}, \"payment_id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"reason\": \"customer request\", \"created_at\": \"2026-10-05T19:53:25.000Z\", \"updated_at\": \"2026-10-05T19:53:26.000Z\"}]}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "payments",
+     "method": "get",
+     "request": {
+      "payment_id": "Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY"
+     }
+    },
+    "text": "{\"payment\": {\"id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY\", \"status\": \"COMPLETED\", \"amount_money\": {\"amount\": 5000, \"currency\": \"USD\"}, \"total_money\": {\"amount\": 5000, \"currency\": \"USD\"}, \"refunded_money\": {\"amount\": 4000, \"currency\": \"USD\"}, \"refund_ids\": [\"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_u8jzPde0Ig\", \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_xLd6GncfBA\"], \"source_type\": \"CARD\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"created_at\": \"2026-10-04T17:53:21.000Z\", \"updated_at\": \"2026-10-04T17:53:22.000Z\"}}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "payment",
+     "request": {
+      "idempotency_key": "rf-attempt-1",
+      "payment_id": "Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY",
+      "amount_money": {
+       "amount": 1500,
+       "currency": "USD"
+      },
+      "reason": "customer request"
+     }
+    },
+    "text": "{\n  \"error\": \"{\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"IDEMPOTENCY_KEY_REUSED\\\", \\\"detail\\\": \\\"The idempotency key can only be retried with the same request data.\\\", \\\"field\\\": \\\"idempotency_key\\\"}]}\",\n  \"details\": \"Error: {\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"IDEMPOTENCY_KEY_REUSED\\\", \\\"detail\\\": \\\"The idempotency key can only be retried with the same request data.\\\", \\\"field\\\": \\\"idempotency_key\\\"}]}\\n    at handleResponse (file://<node_dir>/node_modules/square-mcp-server/dist/config.js:33:15)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async payment (file://<node_dir>/node_modules/square-mcp-server/dist/services/refunds.js:55:16)\\n    at async file://<node_dir>/node_modules/square-mcp-server/dist/server.js:184:24\\n    at async McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:20)\\n    at async file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:32\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "payment",
+     "request": {
+      "idempotency_key": "rf-attempt-3",
+      "payment_id": "Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY",
+      "amount_money": {
+       "amount": 9999,
+       "currency": "USD"
+      },
+      "reason": "customer request"
+     }
+    },
+    "text": "{\n  \"error\": \"{\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"REFUND_AMOUNT_INVALID\\\", \\\"detail\\\": \\\"The requested refund amount exceeds the amount available to refund.\\\", \\\"field\\\": \\\"amount_money.amount\\\"}]}\",\n  \"details\": \"Error: {\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"REFUND_AMOUNT_INVALID\\\", \\\"detail\\\": \\\"The requested refund amount exceeds the amount available to refund.\\\", \\\"field\\\": \\\"amount_money.amount\\\"}]}\\n    at handleResponse (file://<node_dir>/node_modules/square-mcp-server/dist/config.js:33:15)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async payment (file://<node_dir>/node_modules/square-mcp-server/dist/services/refunds.js:55:16)\\n    at async file://<node_dir>/node_modules/square-mcp-server/dist/server.js:184:24\\n    at async McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:20)\\n    at async file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:32\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "get_service_info",
+    "args": {
+     "service": "nope"
+    },
+    "text": "{\n  \"error\": \"Invalid service: nope. Available services: [\\n  \\\"ApplePay\\\",\\n  \\\"BankAccounts\\\",\\n  \\\"BookingCustomAttributes\\\",\\n  \\\"Bookings\\\",\\n  \\\"Cards\\\",\\n  \\\"CashDrawers\\\",\\n  \\\"Catalog\\\",\\n  \\\"Checkout\\\",\\n  \\\"CustomerCustomAttributes\\\",\\n  \\\"CustomerGroups\\\",\\n  \\\"CustomerSegments\\\",\\n  \\\"Customers\\\",\\n  \\\"Devices\\\",\\n  \\\"Disputes\\\",\\n  \\\"Events\\\",\\n  \\\"GiftCardActivities\\\",\\n  \\\"GiftCards\\\",\\n  \\\"Inventory\\\",\\n  \\\"Invoices\\\",\\n  \\\"Labor\\\",\\n  \\\"LocationCustomAttributes\\\",\\n  \\\"Locations\\\",\\n  \\\"Loyalty\\\",\\n  \\\"MerchantCustomAttributes\\\",\\n  \\\"Merchants\\\",\\n  \\\"OAuth\\\",\\n  \\\"OrderCustomAttributes\\\",\\n  \\\"Orders\\\",\\n  \\\"Payments\\\",\\n  \\\"Payouts\\\",\\n  \\\"Refunds\\\",\\n  \\\"Sites\\\",\\n  \\\"Snippets\\\",\\n  \\\"Subscriptions\\\",\\n  \\\"Team\\\",\\n  \\\"Terminal\\\",\\n  \\\"Vendors\\\",\\n  \\\"WebhookSubscriptions\\\"\\n]\",\n  \"details\": \"Error: Invalid service: nope. Available services: [\\n  \\\"ApplePay\\\",\\n  \\\"BankAccounts\\\",\\n  \\\"BookingCustomAttributes\\\",\\n  \\\"Bookings\\\",\\n  \\\"Cards\\\",\\n  \\\"CashDrawers\\\",\\n  \\\"Catalog\\\",\\n  \\\"Checkout\\\",\\n  \\\"CustomerCustomAttributes\\\",\\n  \\\"CustomerGroups\\\",\\n  \\\"CustomerSegments\\\",\\n  \\\"Customers\\\",\\n  \\\"Devices\\\",\\n  \\\"Disputes\\\",\\n  \\\"Events\\\",\\n  \\\"GiftCardActivities\\\",\\n  \\\"GiftCards\\\",\\n  \\\"Inventory\\\",\\n  \\\"Invoices\\\",\\n  \\\"Labor\\\",\\n  \\\"LocationCustomAttributes\\\",\\n  \\\"Locations\\\",\\n  \\\"Loyalty\\\",\\n  \\\"MerchantCustomAttributes\\\",\\n  \\\"Merchants\\\",\\n  \\\"OAuth\\\",\\n  \\\"OrderCustomAttributes\\\",\\n  \\\"Orders\\\",\\n  \\\"Payments\\\",\\n  \\\"Payouts\\\",\\n  \\\"Refunds\\\",\\n  \\\"Sites\\\",\\n  \\\"Snippets\\\",\\n  \\\"Subscriptions\\\",\\n  \\\"Team\\\",\\n  \\\"Terminal\\\",\\n  \\\"Vendors\\\",\\n  \\\"WebhookSubscriptions\\\"\\n]\\n    at file://<node_dir>/node_modules/square-mcp-server/dist/server.js:255:19\\n    at McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:42)\\n    at file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:43\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "refunds",
+     "method": "refundPayment"
+    },
+    "text": "{\n  \"error\": \"Invalid method refundPayment for service refunds. Available methods: [\\n  \\\"listPayment\\\",\\n  \\\"payment\\\",\\n  \\\"getPayment\\\"\\n]\",\n  \"details\": \"Error: Invalid method refundPayment for service refunds. Available methods: [\\n  \\\"listPayment\\\",\\n  \\\"payment\\\",\\n  \\\"getPayment\\\"\\n]\\n    at file://<node_dir>/node_modules/square-mcp-server/dist/server.js:218:19\\n    at McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:42)\\n    at file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:43\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "getPayment",
+     "request": {
+      "refund_id": "Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_u8jzPde0Ig"
+     }
+    },
+    "text": "{\"refund\": {\"id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_u8jzPde0Ig\", \"status\": \"PENDING\", \"amount_money\": {\"amount\": 2000, \"currency\": \"USD\"}, \"payment_id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"reason\": \"customer request\", \"created_at\": \"2026-10-05T19:53:23.000Z\", \"updated_at\": \"2026-10-05T19:53:24.000Z\"}}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "payments",
+     "method": "list"
+    },
+    "text": "{\"payments\": [{\"id\": \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY\", \"status\": \"COMPLETED\", \"amount_money\": {\"amount\": 5000, \"currency\": \"USD\"}, \"total_money\": {\"amount\": 5000, \"currency\": \"USD\"}, \"refunded_money\": {\"amount\": 4000, \"currency\": \"USD\"}, \"refund_ids\": [\"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_u8jzPde0Ig\", \"Fk3QjXmUe3ScRdE7jhSpDUaL0nbZY_xLd6GncfBA\"], \"source_type\": \"CARD\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"created_at\": \"2026-10-04T17:53:21.000Z\", \"updated_at\": \"2026-10-04T17:53:22.000Z\"}]}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refund",
+     "method": "payment",
+     "request": {}
+    },
+    "text": "{\n  \"error\": \"Invalid service: refund. Available services: [\\n  \\\"ApplePay\\\",\\n  \\\"BankAccounts\\\",\\n  \\\"BookingCustomAttributes\\\",\\n  \\\"Bookings\\\",\\n  \\\"Cards\\\",\\n  \\\"CashDrawers\\\",\\n  \\\"Catalog\\\",\\n  \\\"Checkout\\\",\\n  \\\"CustomerCustomAttributes\\\",\\n  \\\"CustomerGroups\\\",\\n  \\\"CustomerSegments\\\",\\n  \\\"Customers\\\",\\n  \\\"Devices\\\",\\n  \\\"Disputes\\\",\\n  \\\"Events\\\",\\n  \\\"GiftCardActivities\\\",\\n  \\\"GiftCards\\\",\\n  \\\"Inventory\\\",\\n  \\\"Invoices\\\",\\n  \\\"Labor\\\",\\n  \\\"LocationCustomAttributes\\\",\\n  \\\"Locations\\\",\\n  \\\"Loyalty\\\",\\n  \\\"MerchantCustomAttributes\\\",\\n  \\\"Merchants\\\",\\n  \\\"OAuth\\\",\\n  \\\"OrderCustomAttributes\\\",\\n  \\\"Orders\\\",\\n  \\\"Payments\\\",\\n  \\\"Payouts\\\",\\n  \\\"Refunds\\\",\\n  \\\"Sites\\\",\\n  \\\"Snippets\\\",\\n  \\\"Subscriptions\\\",\\n  \\\"Team\\\",\\n  \\\"Terminal\\\",\\n  \\\"Vendors\\\",\\n  \\\"WebhookSubscriptions\\\"\\n]\",\n  \"details\": \"Error: Invalid service: refund. Available services: [\\n  \\\"ApplePay\\\",\\n  \\\"BankAccounts\\\",\\n  \\\"BookingCustomAttributes\\\",\\n  \\\"Bookings\\\",\\n  \\\"Cards\\\",\\n  \\\"CashDrawers\\\",\\n  \\\"Catalog\\\",\\n  \\\"Checkout\\\",\\n  \\\"CustomerCustomAttributes\\\",\\n  \\\"CustomerGroups\\\",\\n  \\\"CustomerSegments\\\",\\n  \\\"Customers\\\",\\n  \\\"Devices\\\",\\n  \\\"Disputes\\\",\\n  \\\"Events\\\",\\n  \\\"GiftCardActivities\\\",\\n  \\\"GiftCards\\\",\\n  \\\"Inventory\\\",\\n  \\\"Invoices\\\",\\n  \\\"Labor\\\",\\n  \\\"LocationCustomAttributes\\\",\\n  \\\"Locations\\\",\\n  \\\"Loyalty\\\",\\n  \\\"MerchantCustomAttributes\\\",\\n  \\\"Merchants\\\",\\n  \\\"OAuth\\\",\\n  \\\"OrderCustomAttributes\\\",\\n  \\\"Orders\\\",\\n  \\\"Payments\\\",\\n  \\\"Payouts\\\",\\n  \\\"Refunds\\\",\\n  \\\"Sites\\\",\\n  \\\"Snippets\\\",\\n  \\\"Subscriptions\\\",\\n  \\\"Team\\\",\\n  \\\"Terminal\\\",\\n  \\\"Vendors\\\",\\n  \\\"WebhookSubscriptions\\\"\\n]\\n    at file://<node_dir>/node_modules/square-mcp-server/dist/server.js:168:19\\n    at McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:42)\\n    at file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:43\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "getPayment",
+     "request": {
+      "refund_id": "nope"
+     }
+    },
+    "text": "{\n  \"error\": \"{\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"NOT_FOUND\\\", \\\"detail\\\": \\\"Refund not found\\\"}]}\",\n  \"details\": \"Error: {\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"NOT_FOUND\\\", \\\"detail\\\": \\\"Refund not found\\\"}]}\\n    at handleResponse (file://<node_dir>/node_modules/square-mcp-server/dist/config.js:33:15)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async getPayment (file://<node_dir>/node_modules/square-mcp-server/dist/services/refunds.js:83:16)\\n    at async file://<node_dir>/node_modules/square-mcp-server/dist/server.js:184:24\\n    at async McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:20)\\n    at async file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:32\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "payments",
+     "method": "get",
+     "request": {
+      "payment_id": "nope"
+     }
+    },
+    "text": "{\n  \"error\": \"{\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"NOT_FOUND\\\", \\\"detail\\\": \\\"Payment not found\\\"}]}\",\n  \"details\": \"Error: {\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"NOT_FOUND\\\", \\\"detail\\\": \\\"Payment not found\\\"}]}\\n    at handleResponse (file://<node_dir>/node_modules/square-mcp-server/dist/config.js:33:15)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async get (file://<node_dir>/node_modules/square-mcp-server/dist/services/payments.js:139:16)\\n    at async file://<node_dir>/node_modules/square-mcp-server/dist/server.js:184:24\\n    at async McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:20)\\n    at async file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:32\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "payments",
+     "method": "cancelByIdempotencyKey",
+     "request": {
+      "idempotency_key": "rf-attempt-1"
+     }
+    },
+    "text": "{}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "list",
+     "request": {}
+    },
+    "text": "{\n  \"error\": \"Invalid method list for service refunds. Available methods: [\\n  \\\"listPayment\\\",\\n  \\\"payment\\\",\\n  \\\"getPayment\\\"\\n]\",\n  \"details\": \"Error: Invalid method list for service refunds. Available methods: [\\n  \\\"listPayment\\\",\\n  \\\"payment\\\",\\n  \\\"getPayment\\\"\\n]\\n    at file://<node_dir>/node_modules/square-mcp-server/dist/server.js:172:19\\n    at McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:42)\\n    at file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:43\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "payments",
+     "method": "create",
+     "request": {
+      "idempotency_key": "pay-1",
+      "source_id": "ccof:Hk9QeW7xN2pL4rT6",
+      "amount_money": {
+       "amount": 1500,
+       "currency": "USD"
+      }
+     }
+    },
+    "text": "{\"payment\": {\"id\": \"epfJBd0Kh8oOOL8dKLzdoc\", \"status\": \"COMPLETED\", \"amount_money\": {\"amount\": 1500, \"currency\": \"USD\"}, \"total_money\": {\"amount\": 1500, \"currency\": \"USD\"}, \"refunded_money\": {\"amount\": 0, \"currency\": \"USD\"}, \"refund_ids\": [], \"source_type\": \"CARD\", \"location_id\": \"L8M2Q9KJ3ZT1A\", \"reference_id\": null, \"note\": null, \"created_at\": \"2026-10-05T19:53:27.000Z\", \"updated_at\": \"2026-10-05T19:53:28.000Z\", \"card_details\": {\"status\": \"CAPTURED\", \"card\": {\"card_brand\": \"VISA\", \"last_4\": \"1111\"}}}}",
+    "is_error": false
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "payments",
+     "method": "create",
+     "request": {
+      "idempotency_key": "pay-1",
+      "source_id": "ccof:Hk9QeW7xN2pL4rT6",
+      "amount_money": {
+       "amount": 1600,
+       "currency": "USD"
+      }
+     }
+    },
+    "text": "{\n  \"error\": \"{\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"IDEMPOTENCY_KEY_REUSED\\\", \\\"detail\\\": \\\"The idempotency key can only be retried with the same request data.\\\", \\\"field\\\": \\\"idempotency_key\\\"}]}\",\n  \"details\": \"Error: {\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"IDEMPOTENCY_KEY_REUSED\\\", \\\"detail\\\": \\\"The idempotency key can only be retried with the same request data.\\\", \\\"field\\\": \\\"idempotency_key\\\"}]}\\n    at handleResponse (file://<node_dir>/node_modules/square-mcp-server/dist/config.js:33:15)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async create (file://<node_dir>/node_modules/square-mcp-server/dist/services/payments.js:99:16)\\n    at async file://<node_dir>/node_modules/square-mcp-server/dist/server.js:184:24\\n    at async McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:20)\\n    at async file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:32\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds",
+     "method": "getPayment",
+     "request": {}
+    },
+    "text": "{\n  \"error\": \"{\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"NOT_FOUND\\\", \\\"detail\\\": \\\"Refund not found\\\"}]}\",\n  \"details\": \"Error: {\\\"errors\\\": [{\\\"category\\\": \\\"INVALID_REQUEST_ERROR\\\", \\\"code\\\": \\\"NOT_FOUND\\\", \\\"detail\\\": \\\"Refund not found\\\"}]}\\n    at handleResponse (file://<node_dir>/node_modules/square-mcp-server/dist/config.js:33:15)\\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\\n    at async getPayment (file://<node_dir>/node_modules/square-mcp-server/dist/services/refunds.js:83:16)\\n    at async file://<node_dir>/node_modules/square-mcp-server/dist/server.js:184:24\\n    at async McpServer.executeToolHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:277:20)\\n    at async file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js:166:32\\n    at async wrappedHandler (file://<node_dir>/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js:114:32)\"\n}",
+    "is_error": true
+   },
+   {
+    "tool": "get_type_info",
+    "args": {
+     "service": "refunds"
+    },
+    "text": "MCP error -32602: Input validation error: Invalid arguments for tool get_type_info: Required at method",
+    "is_error": true
+   },
+   {
+    "tool": "make_api_request",
+    "args": {
+     "service": "refunds"
+    },
+    "text": "MCP error -32602: Input validation error: Invalid arguments for tool make_api_request: Required at method",
+    "is_error": true
+   }
+  ]
+ }
+]

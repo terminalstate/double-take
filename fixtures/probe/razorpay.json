@@ -1,0 +1,132 @@
+[
+ {
+  "variants": {},
+  "seed": 7,
+  "setup": "razorpay_captured",
+  "calls": [
+   {
+    "tool": "fetch_payment",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4"
+    },
+    "text": "{\"amount\":50000,\"amount_refunded\":0,\"captured\":true,\"created_at\":1791226401,\"currency\":\"INR\",\"entity\":\"payment\",\"id\":\"pay_Pq7mXz2KdL9wE4\",\"method\":\"card\",\"order_id\":\"order_Pq7mXz2KdL9wE4\",\"refund_status\":null,\"status\":\"captured\"}",
+    "is_error": false
+   },
+   {
+    "tool": "fetch_multiple_refunds_for_payment",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4"
+    },
+    "text": "{\"count\":0,\"entity\":\"collection\",\"items\":[]}",
+    "is_error": false
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4",
+     "amount": 20000
+    },
+    "text": "{\"amount\":20000,\"created_at\":1791230002,\"currency\":\"INR\",\"entity\":\"refund\",\"id\":\"rfnd_00000000000001\",\"notes\":{},\"payment_id\":\"pay_Pq7mXz2KdL9wE4\",\"receipt\":null,\"speed_processed\":\"normal\",\"speed_requested\":\"normal\",\"status\":\"processed\"}",
+    "is_error": false
+   },
+   {
+    "tool": "fetch_multiple_refunds_for_payment",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4"
+    },
+    "text": "{\"count\":1,\"entity\":\"collection\",\"items\":[{\"amount\":20000,\"created_at\":1791230002,\"currency\":\"INR\",\"entity\":\"refund\",\"id\":\"rfnd_00000000000001\",\"notes\":{},\"payment_id\":\"pay_Pq7mXz2KdL9wE4\",\"receipt\":null,\"speed_processed\":\"normal\",\"speed_requested\":\"normal\",\"status\":\"processed\"}]}",
+    "is_error": false
+   },
+   {
+    "tool": "fetch_payment",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4"
+    },
+    "text": "{\"amount\":50000,\"amount_refunded\":20000,\"captured\":true,\"created_at\":1791226401,\"currency\":\"INR\",\"entity\":\"payment\",\"id\":\"pay_Pq7mXz2KdL9wE4\",\"method\":\"card\",\"order_id\":\"order_Pq7mXz2KdL9wE4\",\"refund_status\":\"partial\",\"status\":\"captured\"}",
+    "is_error": false
+   },
+   {
+    "tool": "fetch_refund",
+    "args": {
+     "refund_id": "rfnd_00000000000001"
+    },
+    "text": "{\"amount\":20000,\"created_at\":1791230002,\"currency\":\"INR\",\"entity\":\"refund\",\"id\":\"rfnd_00000000000001\",\"notes\":{},\"payment_id\":\"pay_Pq7mXz2KdL9wE4\",\"receipt\":null,\"speed_processed\":\"normal\",\"speed_requested\":\"normal\",\"status\":\"processed\"}",
+    "is_error": false
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4",
+     "amount": 20000,
+     "receipt": "rfnd-1042",
+     "speed": "normal",
+     "notes": {
+      "reason": "returned item"
+     }
+    },
+    "text": "{\"amount\":20000,\"created_at\":1791230003,\"currency\":\"INR\",\"entity\":\"refund\",\"id\":\"rfnd_00000000000002\",\"notes\":{\"reason\":\"returned item\"},\"payment_id\":\"pay_Pq7mXz2KdL9wE4\",\"receipt\":\"rfnd-1042\",\"speed_processed\":\"normal\",\"speed_requested\":\"normal\",\"status\":\"processed\"}",
+    "is_error": false
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4",
+     "amount": 20000,
+     "receipt": "rfnd-1042"
+    },
+    "text": "creating refund failed: Duplicate receipt found for this refund request.",
+    "is_error": true
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4",
+     "amount": 50000
+    },
+    "text": "creating refund failed: The refund amount provided is greater than amount captured.",
+    "is_error": true
+   },
+   {
+    "tool": "fetch_refund",
+    "args": {
+     "refund_id": "rfnd_doesnotexist0"
+    },
+    "text": "fetching refund failed: The id provided does not exist",
+    "is_error": true
+   },
+   {
+    "tool": "fetch_payment",
+    "args": {
+     "payment_id": "pay_unknown000000"
+    },
+    "text": "fetching payment failed: The id provided does not exist",
+    "is_error": true
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4"
+    },
+    "text": "Validation errors:\n- missing required parameter: amount",
+    "is_error": true
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "payment_id": "pay_Pq7mXz2KdL9wE4",
+     "amount": "200"
+    },
+    "text": "Validation errors:\n- invalid parameter type: amount",
+    "is_error": true
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "amount": 100
+    },
+    "text": "Validation errors:\n- missing required parameter: payment_id",
+    "is_error": true
+   }
+  ]
+ }
+]

@@ -1,0 +1,3 @@
+{
+ "receipt_error_template": "Error transferring the asset: InternalRpcError: An internal error was received.\n\nURL: https://mainnet.base.org\nRequest body: {\"method\":\"eth_getTransactionReceipt\",\"params\":[\"{HASH}\"]}\n\nDetails: Internal error\nVersion: viem@2.38.3"
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "name": "WalletActionProvider_get_wallet_details",
+  "description": "\n    This tool will return the details of the connected wallet including:\n    - Wallet address\n    - Network information (protocol family, network ID, chain ID)\n    - Native token balance (ETH for EVM networks, SOL for Solana networks)\n    - Wallet provider name\n    ",
+  "inputSchema": {
+   "type": "object",
+   "properties": {},
+   "additionalProperties": false,
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+ },
+ {
+  "name": "ERC20ActionProvider_get_balance",
+  "description": "\n    This tool will get the balance of an ERC20 token for a given address. \n    It takes the following inputs:\n    - tokenAddress: The contract address of the token to get the balance for\n    - address: (Optional) The address to check the balance for. If not provided, uses the wallet's address\n    Important notes:\n    - Never assume token or address, they have to be provided as inputs. If only token symbol is provided, use the get_token_address tool to get the token address first\n    ",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "tokenAddress": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$",
+     "description": "The contract address of the ERC20 token to get the balance for"
+    },
+    "address": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$",
+     "description": "The address to check the balance for. If not provided, uses the wallet's address"
+    }
+   },
+   "required": [
+    "tokenAddress"
+   ],
+   "additionalProperties": false,
+   "description": "Instructions for getting wallet balance",
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+ },
+ {
+  "name": "ERC20ActionProvider_transfer",
+  "description": "\n    This tool will transfer (send) an ERC20 token from the wallet to another onchain address.\n\nIt takes the following inputs:\n- amount: The amount to transfer in whole units (e.g. 10.5 USDC)\n- tokenAddress: The contract address of the token to transfer\n- destinationAddress: The address to send the funds to\nImportant notes:\n- Never assume token or destination addresses, they have to be provided as inputs. If only token symbol is provided, use the get_token_address tool to get the token address first\n",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "amount": {
+     "type": "string",
+     "description": "The amount of the asset to transfer in whole units (e.g. 1.5 USDC)"
+    },
+    "tokenAddress": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$",
+     "description": "The contract address of the token to transfer"
+    },
+    "destinationAddress": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$",
+     "description": "The destination to transfer the funds"
+    }
+   },
+   "required": [
+    "amount",
+    "tokenAddress",
+    "destinationAddress"
+   ],
+   "additionalProperties": false,
+   "description": "Instructions for transferring assets",
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+ },
+ {
+  "name": "ERC20ActionProvider_approve",
+  "description": "\nThis tool will approve a spender to transfer ERC20 tokens from the wallet.\n\nIt takes the following inputs:\n- amount: The amount to approve in whole units (e.g. 100 for 100 USDC)\n- tokenAddress: The contract address of the token to approve\n- spenderAddress: The spender address to approve\n\nImportant notes:\n- This will overwrite any existing allowance\n- To revoke an allowance, set the amount to 0\n- Ensure you trust the spender address before approving\n- Never assume token addresses, they have to be provided as inputs. If only token symbol is provided, use the get_token_address tool to get the token address first\n",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "amount": {
+     "type": "string",
+     "description": "The amount to approve in whole units (e.g. 100 for 100 USDC)"
+    },
+    "tokenAddress": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$",
+     "description": "The contract address of the token"
+    },
+    "spenderAddress": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$",
+     "description": "The address to approve for spending tokens"
+    }
+   },
+   "required": [
+    "amount",
+    "tokenAddress",
+    "spenderAddress"
+   ],
+   "additionalProperties": false,
+   "description": "Instructions for approving token spending",
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+ },
+ {
+  "name": "ERC20ActionProvider_get_allowance",
+  "description": "\nThis tool will get the allowance amount for a spender of an ERC20 token.\n\nIt takes the following inputs:\n- tokenAddress: The contract address of the token to check allowance for\n- spenderAddress: The address to check allowance for\n\nImportant notes:\n- Never assume token addresses, they have to be provided as inputs. If only token symbol is provided, use the get_token_address tool to get the token address first\n",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "tokenAddress": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$",
+     "description": "The contract address of the token"
+    },
+    "spenderAddress": {
+     "type": "string",
+     "pattern": "^0x[a-fA-F0-9]{40}$",
+     "description": "The address to check allowance for"
+    }
+   },
+   "required": [
+    "tokenAddress",
+    "spenderAddress"
+   ],
+   "additionalProperties": false,
+   "description": "Instructions for checking token allowance",
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+ },
+ {
+  "name": "ERC20ActionProvider_get_erc20_token_address",
+  "description": "\n    This tool will get the contract address for frequently used ERC20 tokens on different networks.\n    It takes the following input:\n    - symbol: The token symbol (e.g. USDC, EURC, CBBTC)\n    ",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "symbol": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 10,
+     "description": "The token symbol (e.g., USDC, WETH, DEGEN)"
+    }
+   },
+   "required": [
+    "symbol"
+   ],
+   "additionalProperties": false,
+   "description": "Instructions for getting a token's contract address by symbol",
+   "$schema": "http://json-schema.org/draft-07/schema#"
+  }
+ }
+]

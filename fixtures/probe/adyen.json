@@ -1,0 +1,84 @@
+[
+ {
+  "variants": {},
+  "seed": 7,
+  "setup": "adyen_payment",
+  "calls": [
+   {
+    "tool": "refund_payment",
+    "args": {
+     "pspReference": "QFQTPCQ8HXSKGK82",
+     "currency": "EUR",
+     "value": 2000,
+     "merchantAccount": "LumenGoodsECOM",
+     "reference": "refund-order-1042"
+    },
+    "text": "{\"amount\":{\"currency\":\"EUR\",\"value\":2000},\"merchantAccount\":\"LumenGoodsECOM\",\"paymentPspReference\":\"QFQTPCQ8HXSKGK82\",\"pspReference\":\"UJZDE8GXD6NCF10E\",\"reference\":\"refund-order-1042\",\"status\":\"received\"}",
+    "is_error": false
+   },
+   {
+    "tool": "refund_payment",
+    "args": {
+     "pspReference": "QFQTPCQ8HXSKGK82",
+     "currency": "EUR",
+     "value": 2000,
+     "merchantAccount": "LumenGoodsECOM",
+     "reference": "refund-order-1042"
+    },
+    "text": "{\"amount\":{\"currency\":\"EUR\",\"value\":2000},\"merchantAccount\":\"LumenGoodsECOM\",\"paymentPspReference\":\"QFQTPCQ8HXSKGK82\",\"pspReference\":\"PF91DHODZDOC9IS0\",\"reference\":\"refund-order-1042\",\"status\":\"received\"}",
+    "is_error": false
+   },
+   {
+    "tool": "refund_payment",
+    "args": {
+     "pspReference": "UNKNOWNPSP000000",
+     "currency": "EUR",
+     "value": 100,
+     "merchantAccount": "LumenGoodsECOM",
+     "reference": "x"
+    },
+    "text": "\"Failed to refund payment. Error: HTTP Exception: 422. Unprocessable Entity: Original pspReference required for this operation\"",
+    "is_error": false
+   },
+   {
+    "tool": "refund_payment",
+    "args": {
+     "pspReference": "OTHERUNKNOWN0000",
+     "currency": "USD",
+     "value": 5,
+     "merchantAccount": "Other",
+     "reference": "y"
+    },
+    "text": "\"Failed to refund payment. Error: HTTP Exception: 422. Unprocessable Entity: Original pspReference required for this operation\"",
+    "is_error": false
+   },
+   {
+    "tool": "get_payment_link",
+    "args": {
+     "linkId": "PLNOTEXIST000001"
+    },
+    "text": "\"Failed to get payment link. Error: HTTP Exception: 404. Not Found: Not found\"",
+    "is_error": false
+   },
+   {
+    "tool": "get_payment_link",
+    "args": {
+     "linkId": "PLNOTEXIST000002"
+    },
+    "text": "\"Failed to get payment link. Error: HTTP Exception: 404. Not Found: Not found\"",
+    "is_error": false
+   },
+   {
+    "tool": "refund_payment",
+    "args": {
+     "pspReference": "QFQTPCQ8HXSKGK82",
+     "currency": "EUR",
+     "merchantAccount": "LumenGoodsECOM",
+     "reference": "z"
+    },
+    "text": "MCP error -32602: Input validation error: Invalid arguments for tool refund_payment: Required at value",
+    "is_error": true
+   }
+  ]
+ }
+]

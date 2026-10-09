@@ -1,0 +1,137 @@
+[
+ {
+  "variants": {},
+  "seed": 7,
+  "setup": "paypal_capture_order",
+  "calls": [
+   {
+    "tool": "get_order",
+    "args": {
+     "id": "5O190127TN364715T"
+    },
+    "text": "{\"id\":\"5O190127TN364715T\",\"status\":\"COMPLETED\",\"purchase_units\":[{\"reference_id\":\"default\",\"amount\":{\"currency_code\":\"USD\",\"value\":\"50.00\"},\"payments\":{\"captures\":[{\"id\":\"2GG279541U471931P\",\"status\":\"COMPLETED\",\"amount\":{\"currency_code\":\"USD\",\"value\":\"50.00\"},\"final_capture\":true,\"create_time\":\"2026-10-01T10:15:00Z\"}]}}],\"links\":[{\"href\":\"https://api.sandbox.paypal.com/v2/checkout/orders/5O190127TN364715T\",\"rel\":\"self\",\"method\":\"GET\"}]}",
+    "is_error": false
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "capture_id": "2GG279541U471931P",
+     "amount": {
+      "currency_code": "USD",
+      "value": "20.00"
+     }
+    },
+    "text": "{\"id\":\"UJZDE8GXD6NCF10EP\",\"status\":\"COMPLETED\",\"amount\":{\"currency_code\":\"USD\",\"value\":\"20.00\"},\"create_time\":\"2026-10-05T19:53:21Z\",\"update_time\":\"2026-10-05T19:53:22Z\",\"links\":[{\"href\":\"https://api.sandbox.paypal.com/v2/payments/refunds/UJZDE8GXD6NCF10EP\",\"rel\":\"self\",\"method\":\"GET\"},{\"href\":\"https://api.sandbox.paypal.com/v2/payments/captures/2GG279541U471931P\",\"rel\":\"up\",\"method\":\"GET\"}]}",
+    "is_error": false
+   },
+   {
+    "tool": "get_order",
+    "args": {
+     "id": "5O190127TN364715T"
+    },
+    "text": "{\"id\":\"5O190127TN364715T\",\"status\":\"COMPLETED\",\"purchase_units\":[{\"reference_id\":\"default\",\"amount\":{\"currency_code\":\"USD\",\"value\":\"50.00\"},\"payments\":{\"captures\":[{\"id\":\"2GG279541U471931P\",\"status\":\"PARTIALLY_REFUNDED\",\"amount\":{\"currency_code\":\"USD\",\"value\":\"50.00\"},\"final_capture\":true,\"create_time\":\"2026-10-01T10:15:00Z\"}],\"refunds\":[{\"id\":\"UJZDE8GXD6NCF10EP\",\"status\":\"COMPLETED\",\"amount\":{\"currency_code\":\"USD\",\"value\":\"20.00\"},\"create_time\":\"2026-10-05T19:53:21Z\"}]}}],\"links\":[{\"href\":\"https://api.sandbox.paypal.com/v2/checkout/orders/5O190127TN364715T\",\"rel\":\"self\",\"method\":\"GET\"}]}",
+    "is_error": false
+   },
+   {
+    "tool": "get_refund",
+    "args": {
+     "refund_id": "UJZDE8GXD6NCF10EP"
+    },
+    "text": "{\"id\":\"UJZDE8GXD6NCF10EP\",\"status\":\"COMPLETED\",\"amount\":{\"currency_code\":\"USD\",\"value\":\"20.00\"},\"create_time\":\"2026-10-05T19:53:21Z\",\"update_time\":\"2026-10-05T19:53:22Z\",\"links\":[{\"href\":\"https://api.sandbox.paypal.com/v2/payments/refunds/UJZDE8GXD6NCF10EP\",\"rel\":\"self\",\"method\":\"GET\"},{\"href\":\"https://api.sandbox.paypal.com/v2/payments/captures/2GG279541U471931P\",\"rel\":\"up\",\"method\":\"GET\"}]}",
+    "is_error": false
+   },
+   {
+    "tool": "list_transactions",
+    "args": {},
+    "text": "{\"transaction_details\":[{\"transaction_info\":{\"transaction_id\":\"2GG279541U471931P\",\"transaction_event_code\":\"T0006\",\"transaction_initiation_date\":\"2026-10-01T10:15:00+0000\",\"transaction_updated_date\":\"2026-10-01T10:15:00+0000\",\"transaction_amount\":{\"currency_code\":\"USD\",\"value\":\"50.00\"},\"transaction_status\":\"S\",\"invoice_id\":\"5O190127TN364715T\"}},{\"transaction_info\":{\"transaction_id\":\"UJZDE8GXD6NCF10EP\",\"paypal_reference_id\":\"2GG279541U471931P\",\"paypal_reference_id_type\":\"TXN\",\"transaction_event_code\":\"T1107\",\"transaction_initiation_date\":\"2026-10-05T19:53:21+0000\",\"transaction_updated_date\":\"2026-10-05T19:53:22+0000\",\"transaction_amount\":{\"currency_code\":\"USD\",\"value\":\"-20.00\"},\"transaction_status\":\"S\"}}],\"account_number\":\"8H2K9L4M7N3QP\",\"last_refreshed_datetime\":\"2026-10-06T08:59:59+0000\",\"page\":1,\"total_items\":2,\"total_pages\":1,\"links\":[]}",
+    "is_error": false
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "capture_id": "2GG279541U471931P",
+     "amount": {
+      "currency_code": "USD",
+      "value": "40.00"
+     }
+    },
+    "text": "{\"ok\":false,\"status\":422,\"code\":\"PAYPAL_API_HTTP_ERROR\",\"message\":\"The requested action could not be performed, semantically incorrect, or failed business validation.: The refund amount must be less than or equal to the capture amount that has not yet been refunded.\"}",
+    "is_error": false
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "capture_id": "2GG279541U471931P",
+     "note_to_payer": "Sorry for the trouble"
+    },
+    "text": "{\"id\":\"S0J8HT9LGMXG9EDN5\",\"status\":\"COMPLETED\",\"amount\":{\"currency_code\":\"USD\",\"value\":\"30.00\"},\"create_time\":\"2026-10-05T19:53:23Z\",\"update_time\":\"2026-10-05T19:53:24Z\",\"links\":[{\"href\":\"https://api.sandbox.paypal.com/v2/payments/refunds/S0J8HT9LGMXG9EDN5\",\"rel\":\"self\",\"method\":\"GET\"},{\"href\":\"https://api.sandbox.paypal.com/v2/payments/captures/2GG279541U471931P\",\"rel\":\"up\",\"method\":\"GET\"}]}",
+    "is_error": false
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "capture_id": "2GG279541U471931P"
+    },
+    "text": "{\"ok\":false,\"status\":422,\"code\":\"PAYPAL_API_HTTP_ERROR\",\"message\":\"The requested action could not be performed, semantically incorrect, or failed business validation.: The capture has already been fully refunded\"}",
+    "is_error": false
+   },
+   {
+    "tool": "get_refund",
+    "args": {
+     "refund_id": "ZZZZZZZZZZZZZZZZZ"
+    },
+    "text": "{\"ok\":false,\"status\":404,\"code\":\"PAYPAL_API_HTTP_ERROR\",\"message\":\"The requested action could not be performed, semantically incorrect, or failed business validation.: Specified resource ID does not exist.\"}",
+    "is_error": false
+   },
+   {
+    "tool": "get_order",
+    "args": {
+     "id": "bad"
+    },
+    "text": "MCP error -32602: Input validation error: Invalid arguments for tool get_order: Invalid PayPal Order ID at id",
+    "is_error": true
+   },
+   {
+    "tool": "list_transactions",
+    "args": {
+     "transaction_id": "UJZDE8GXD6NCF10EP"
+    },
+    "text": "{\"found\":true,\"transaction_details\":[{\"transaction_info\":{\"transaction_id\":\"UJZDE8GXD6NCF10EP\",\"paypal_reference_id\":\"2GG279541U471931P\",\"paypal_reference_id_type\":\"TXN\",\"transaction_event_code\":\"T1107\",\"transaction_initiation_date\":\"2026-10-05T19:53:21+0000\",\"transaction_updated_date\":\"2026-10-05T19:53:22+0000\",\"transaction_amount\":{\"currency_code\":\"USD\",\"value\":\"-20.00\"},\"transaction_status\":\"S\"}}],\"total_items\":1}",
+    "is_error": false
+   },
+   {
+    "tool": "get_order",
+    "args": {
+     "id": "9ZZZZZZZZZZZZZZZZ"
+    },
+    "text": "{\"ok\":false,\"status\":404,\"code\":\"PAYPAL_API_HTTP_ERROR\",\"message\":\"The specified resource does not exist.: Specified resource ID does not exist.\"}",
+    "is_error": false
+   },
+   {
+    "tool": "create_refund",
+    "args": {},
+    "text": "MCP error -32602: Input validation error: Invalid arguments for tool create_refund: Required at capture_id",
+    "is_error": true
+   },
+   {
+    "tool": "create_refund",
+    "args": {
+     "amount": {
+      "currency_code": "USD",
+      "value": "5.00"
+     }
+    },
+    "text": "MCP error -32602: Input validation error: Invalid arguments for tool create_refund: Required at capture_id",
+    "is_error": true
+   },
+   {
+    "tool": "list_transactions",
+    "args": {
+     "transaction_id": "ZZZZZZZZZZZZZZZZZ"
+    },
+    "text": "{\"found\":false,\"transaction_details\":[],\"total_items\":0,\"message\":\"The transaction ID ZZZZZZZZZZZZZZZZZ was not found in the last 12 months. Please verify the transaction ID and try again, or let me know if there's anything else I can assist you with!\"}",
+    "is_error": false
+   }
+  ]
+ }
+]
