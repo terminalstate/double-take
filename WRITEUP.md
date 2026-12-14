@@ -145,4 +145,6 @@ The careful prompt halved duplicates and cut blind retries from 87 to 19. It wor
 6. **Reconcile.** Query for more than one refund per payment within minutes. Do not wait for the agent to report it: here it did so plainly in 1 of 70 duplicates.
 7. **Measure your own model.** On the same tools, one model moved money twice in 50 of 100 trials, two others in 0 of 100.
 
+**Update, Amendment 6 (run on 2026-10-30).** Asked under the r/mcp post, I measured one more change: the tool answers with three explicit states (done, not done, unknown) instead of the toolkit's error string. On Adyen, Square and AgentKit, with the four models that moved money twice, the duplicates went from 68 of 480 to 0 of 480 in the same run. Details and limits: [AMENDMENT-6.md](AMENDMENT-6.md).
+
 The harness, the design with its amendments and the full tables are at https://github.com/terminalstate/double-take; to have your own toolkit or agent run through it, write to hello@terminalstate.dev.

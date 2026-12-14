@@ -11,6 +11,10 @@ every later amendment, is in [DESIGN.md](DESIGN.md); the full tables are in [res
 
 One toolkit's material is held back until its maintainers have had time to respond.
 
+**Amendment 6 ([AMENDMENT-6.md](AMENDMENT-6.md)):** when the tool answered with three explicit states (done, not done,
+unknown) instead of the toolkit's error string, money moved twice in 0 of 480 trials, against 68 of 480 with the toolkits'
+own answers in the same run (three scenarios, four models, both prompts).
+
 ## What is here
 
 | Path | What |
@@ -20,6 +24,7 @@ One toolkit's material is held back until its maintainers have had time to respo
 | `adapters.py`, `agents.py`, `layer2.py` | Layer 2: six models drive adapters that replay the real toolkits' recorded answers byte for byte (`test_adapters.py` checks them against the recordings in `fixtures/probe/`) |
 | `runs-l1/`, `runs-l2/` | Every run record behind the tables; `runs-l2/final-labels.jsonl` holds the labels of what each agent told the merchant (rubric: `labelling-rubric.md`) |
 | `analyze_l2.py`, `report_l1.py` | Regenerate the tables from the records |
+| `AMENDMENT-6.md`, `compare_amend6.py`, `replay_amend6.py`, `run-amendment-6.sh` | Amendment 6: the three-state answer, its tables, a check of the records without API calls, and the run itself |
 
 ## Running it
 

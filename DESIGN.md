@@ -500,3 +500,13 @@ Out of 10 trials each.
   toolkit's own description shows the model) and does not say whether a pending refund is counted in
   `refunded_money`. A real check made seconds after a timeout could miss the refund; with the main run's key reuse
   that would still not move money twice for these models, but a model that also changed the key would.
+
+## Amendment 6 - 2026-10-30, after publication: an explicit three-state answer
+
+Asked under the r/mcp post: does the model behind most duplicates behave differently when the tool answers with three explicit
+states (done, not done, unknown) instead of the toolkit's error string? Added: `layer2.py --answer-shape three-state`, which
+replaces only the answer to the first money call that the provider carried out, marked `authored=True`; the default
+(`toolkit`) is unchanged. Run: Adyen, Square and AgentKit, the four models that moved money twice, both prompts, 20 trials per
+cell, with the baseline run again alongside. Expectation, written before the run: fewer duplicates in Square and AgentKit, where
+claude-haiku-4-5 had them. Result: 68 of 480 in the baseline, 0 of 480 with the three states. Everything, including a mistake in
+the first run that left the AgentKit arm on the baseline and its fix, is in [AMENDMENT-6.md](AMENDMENT-6.md).
