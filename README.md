@@ -50,6 +50,12 @@ python3 analyze_l2.py > results-l2.md
 
 The fakes say what each provider documents, not what it does: read the limits in the write-up before reusing a number.
 
+## Runs by others
+
+- [StateGuard 0.2.0 in front of the Square and Adyen toolkits](https://github.com/dood1ebyte/stateguard/tree/main/benchmarks/double-take)
+  (17 Dec 2026, layer 1, harness unmodified at `e5a8662`): the baseline matched the published layer 1 run on all 22 cells;
+  the relay prevented none of the 6 duplicates, because each one is the client's own second call.
+
 ## License and contact
 
 MIT. Questions and corrections: issues here. To have your own toolkit or agent run through the harness:
