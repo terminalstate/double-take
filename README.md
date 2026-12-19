@@ -52,9 +52,12 @@ The fakes say what each provider documents, not what it does: read the limits in
 
 ## Runs by others
 
-- [StateGuard 0.2.0 in front of the Square and Adyen toolkits](https://github.com/dood1ebyte/stateguard/tree/main/benchmarks/double-take)
-  (17 Dec 2026, layer 1, harness unmodified at `e5a8662`): the baseline matched the published layer 1 run on all 22 cells;
-  the relay prevented none of the 6 duplicates, because each one is the client's own second call.
+- [StateGuard in front of the Square and Adyen toolkits](https://github.com/dood1ebyte/stateguard/tree/main/benchmarks/double-take)
+  (layer 1, harness unmodified at `e5a8662`). 17 Dec 2026, StateGuard 0.2.0: the baseline matched the published layer 1 run
+  on all 22 cells; the relay prevented none of the 6 duplicates, because each one is the client's own second call.
+  18 Dec, rerun with a guard for the client's re-sends (`--hold-resends`, not yet in a release): no cell moved money twice,
+  and the fakes received 22 requests instead of 36. The write-up also states the cost: a refund meant to run twice with
+  the same arguments inside the window is held too, and layer 1 has no such case. Layer 2 was not run.
 
 ## License and contact
 
